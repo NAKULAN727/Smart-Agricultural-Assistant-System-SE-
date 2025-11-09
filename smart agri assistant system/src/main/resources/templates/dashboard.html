@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Agri Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-seedling"></i> Smart Agri Assistant
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/sensor/data}">Sensor Data</a>
+                <a class="nav-link" th:href="@{/weather}">Weather</a>
+                <a class="nav-link" th:href="@{/crops/recommendations}">Crop Recommendations</a>
+                <a class="nav-link" th:href="@{/irrigation}">Irrigation</a>
+                <a class="nav-link" th:href="@{/fertilizer}">Fertilizer</a>
+                <a class="nav-link" th:href="@{/reports}">Reports</a>
+                <a class="nav-link" th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h2>Farm Dashboard</h2>
+            </div>
+        </div>
+
+        <!-- Latest Sensor Data -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-thermometer-half"></i> Latest Sensor Readings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${sensorData != null and !sensorData.empty}">
+                            <div th:each="data : ${sensorData}" class="mb-2">
+                                <small class="text-muted" th:text="${data.recordedAt}"></small>
+                                <div class="row">
+                                    <div class="col-6">Soil Moisture:</div>
+                                    <div class="col-6" th:text="${data.soilMoisture} + '%'"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">Soil Temperature:</div>
+                                    <div class="col-6" th:text="${data.soilTemperature} + '°C'"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">Humidity:</div>
+                                    <div class="col-6" th:text="${data.humidity} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${sensorData == null or sensorData.empty}" class="text-muted">
+                            No sensor data available. <a th:href="@{/sensor/data}">Add some data</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Data -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cloud-sun"></i> Current Weather</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${weatherData != null and !weatherData.empty}">
+                            <div th:each="weather : ${weatherData}" class="mb-2">
+                                <div class="row">
+                                    <div class="col-6">Temperature:</div>
+                                    <div class="col-6" th:text="${weather.temperature} + '°C'"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">Humidity:</div>
+                                    <div class="col-6" th:text="${weather.humidity} + '%'"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">Description:</div>
+                                    <div class="col-6" th:text="${weather.description}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${weatherData == null or weatherData.empty}" class="text-muted">
+                            No weather data available. <a th:href="@{/weather}">Fetch weather data</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-tint"></i> Irrigation Recommendations</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li th:each="rec : ${irrigationRecommendations}" th:text="${rec}" class="mb-2"></li>
+                        </ul>
+                        <div th:if="${irrigationRecommendations == null or irrigationRecommendations.empty}" class="text-muted">
+                            No recommendations available
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-leaf"></i> Fertilizer Recommendations</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li th:each="rec : ${fertilizerRecommendations}" th:text="${rec}" class="mb-2"></li>
+                        </ul>
+                        <div th:if="${fertilizerRecommendations == null or fertilizerRecommendations.empty}" class="text-muted">
+                            No recommendations available
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-chart-line"></i> Crop Growth Predictions</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li th:each="pred : ${cropPredictions}" th:text="${pred}" class="mb-2"></li>
+                        </ul>
+                        <div th:if="${cropPredictions == null or cropPredictions.empty}" class="text-muted">
+                            No predictions available
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

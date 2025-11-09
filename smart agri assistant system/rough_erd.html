@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Agri Assistant System - Rough ERD</title>
+    <style>
+        .erd-container {
+            width: 800px;
+            height: 600px;
+            position: relative;
+            margin: 20px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .entity {
+            border: 2px solid black;
+            background-color: white;
+            padding: 10px;
+            text-align: center;
+            position: absolute;
+            width: 120px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .relationship {
+            border: 2px solid black;
+            background-color: white;
+            padding: 5px;
+            text-align: center;
+            position: absolute;
+            width: 80px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(45deg);
+            font-size: 12px;
+        }
+        
+        .line {
+            position: absolute;
+            border-top: 2px solid black;
+        }
+        
+        .vertical-line {
+            position: absolute;
+            border-left: 2px solid black;
+        }
+    </style>
+</head>
+<body>
+    <h2>Smart Agri Assistant System - Rough ERD</h2>
+    
+    <div class="erd-container">
+        <!-- User Entity -->
+        <div class="entity" style="top: 50px; left: 50px;">
+            User
+        </div>
+        
+        <!-- SensorData Entity -->
+        <div class="entity" style="top: 200px; left: 300px;">
+            SensorData
+        </div>
+        
+        <!-- WeatherData Entity -->
+        <div class="entity" style="top: 50px; left: 550px;">
+            WeatherData
+        </div>
+        
+        <!-- IrrigationSchedule Entity -->
+        <div class="entity" style="top: 350px; left: 300px;">
+            IrrigationSchedule
+        </div>
+        
+        <!-- CropCondition Entity -->
+        <div class="entity" style="top: 200px; left: 50px;">
+            CropCondition
+        </div>
+        
+        <!-- FertilizerRecommendation Entity -->
+        <div class="entity" style="top: 350px; left: 50px;">
+            FertilizerRecommendation
+        </div>
+        
+        <!-- Relationships -->
+        <div class="relationship" style="top: 120px; left: 200px;">
+            Creates
+        </div>
+        
+        <div class="relationship" style="top: 70px; left: 350px;">
+            Fetches
+        </div>
+        
+        <div class="relationship" style="top: 270px; left: 200px;">
+            Uses
+        </div>
+        
+        <div class="relationship" style="top: 120px; left: 50px;">
+            Manages
+        </div>
+        
+        <div class="relationship" style="top: 270px; left: 50px;">
+            Generates
+        </div>
+        
+        <!-- Connection Lines -->
+        <div class="line" style="top: 80px; left: 170px; width: 80px;"></div>
+        <div class="line" style="top: 80px; left: 410px; width: 140px;"></div>
+        <div class="line" style="top: 230px; left: 170px; width: 130px;"></div>
+        <div class="vertical-line" style="top: 110px; left: 110px; height: 90px;"></div>
+        <div class="vertical-line" style="top: 260px; left: 110px; height: 90px;"></div>
+        <div class="vertical-line" style="top: 260px; left: 360px; height: 90px;"></div>
+    </div>
+    
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Data - Smart Agri Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-seedling"></i> Smart Agri Assistant
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                <a class="nav-link active" th:href="@{/sensor/data}">Sensor Data</a>
+                <a class="nav-link" th:href="@{/weather}">Weather</a>
+                <a class="nav-link" th:href="@{/reports}">Reports</a>
+                <a class="nav-link" th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h2>Sensor Data Management</h2>
+            </div>
+        </div>
+
+        <!-- Add New Data Form -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Add New Sensor Reading</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/sensor/data}" th:object="${newSensorData}" method="post">
+                            <div class="mb-3">
+                                <label for="soilMoisture" class="form-label">Soil Moisture (%)</label>
+                                <input type="number" step="0.1" class="form-control" id="soilMoisture" th:field="*{soilMoisture}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="soilTemperature" class="form-label">Soil Temperature (°C)</label>
+                                <input type="number" step="0.1" class="form-control" id="soilTemperature" th:field="*{soilTemperature}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="humidity" class="form-label">Humidity (%)</label>
+                                <input type="number" step="0.1" class="form-control" id="humidity" th:field="*{humidity}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="lightIntensity" class="form-label">Light Intensity (lux)</label>
+                                <input type="number" step="0.1" class="form-control" id="lightIntensity" th:field="*{lightIntensity}">
+                            </div>
+                            <button type="submit" class="btn btn-success">Add Reading</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Data -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Recent Readings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Date/Time</th>
+                                        <th>Soil Moisture</th>
+                                        <th>Temperature</th>
+                                        <th>Humidity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="data : ${sensorData}" th:if="${dataStat.index < 10}">
+                                        <td th:text="${#temporals.format(data.recordedAt, 'MM-dd HH:mm')}"></td>
+                                        <td th:text="${data.soilMoisture} + '%'"></td>
+                                        <td th:text="${data.soilTemperature} + '°C'"></td>
+                                        <td th:text="${data.humidity} + '%'"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Data Table -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Sensor Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date/Time</th>
+                                        <th>Soil Moisture (%)</th>
+                                        <th>Soil Temperature (°C)</th>
+                                        <th>Humidity (%)</th>
+                                        <th>Light Intensity</th>
+                                        <th>Recorded By</th>
+                                        <th sec:authorize="hasAnyRole('ADMIN', 'OPERATOR')">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="data : ${sensorData}">
+                                        <td th:text="${data.recordedAt}"></td>
+                                        <td th:text="${data.soilMoisture}"></td>
+                                        <td th:text="${data.soilTemperature}"></td>
+                                        <td th:text="${data.humidity}"></td>
+                                        <td th:text="${data.lightIntensity}"></td>
+                                        <td th:text="${data.recordedBy}"></td>
+                                        <td sec:authorize="hasAnyRole('ADMIN', 'OPERATOR')">
+                                            <form th:action="@{/sensor/data/delete/{id}(id=${data.id})}" method="post" style="display: inline;" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this record?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

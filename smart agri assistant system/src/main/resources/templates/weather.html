@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather - Smart Agri Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-seedling"></i> Smart Agri Assistant
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/sensor/data}">Sensor Data</a>
+                <a class="nav-link active" th:href="@{/weather}">Weather</a>
+                <a class="nav-link" th:href="@{/reports}">Reports</a>
+                <a class="nav-link" th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h2>Weather Information</h2>
+            </div>
+        </div>
+
+        <!-- Fetch Weather Form -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Fetch Weather Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                        
+                        <form th:action="@{/weather/fetch}" method="post">
+                            <div class="mb-3">
+                                <label for="city" class="form-label">City Name</label>
+                                <input type="text" class="form-control" id="city" name="city" placeholder="Enter city name (e.g., New York, London)" required>
+                                <div class="form-text">Enter city name or coordinates (lat,lon)</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Fetch Weather</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Weather -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cloud-sun"></i> Current Weather Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${currentWeather != null and !currentWeather.empty}">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Location</th>
+                                            <th>Temperature (°C)</th>
+                                            <th>Humidity (%)</th>
+                                            <th>Pressure (hPa)</th>
+                                            <th>Wind Speed (m/s)</th>
+                                            <th>Description</th>
+                                            <th>Fetched At</th>
+                                            <th sec:authorize="hasAnyRole('ADMIN', 'OPERATOR')">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="weather : ${currentWeather}">
+                                            <td th:text="${weather.location}"></td>
+                                            <td th:text="${weather.temperature}"></td>
+                                            <td th:text="${weather.humidity}"></td>
+                                            <td th:text="${weather.pressure}"></td>
+                                            <td th:text="${weather.windSpeed}"></td>
+                                            <td th:text="${weather.description}"></td>
+                                            <td th:text="${weather.fetchedAt}"></td>
+                                            <td sec:authorize="hasAnyRole('ADMIN', 'OPERATOR')">
+                                                <form th:action="@{/weather/delete/{id}(id=${weather.id})}" method="post" style="display: inline;" 
+                                                      onsubmit="return confirm('Are you sure you want to delete this weather record?');">
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div th:if="${currentWeather == null or currentWeather.empty}" class="text-muted">
+                            No weather data available. Use the form above to fetch weather data.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forecast Data -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-calendar-alt"></i> Weather Forecast</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${forecast != null and !forecast.empty}">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Forecast Date</th>
+                                            <th>Location</th>
+                                            <th>Temperature (°C)</th>
+                                            <th>Humidity (%)</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="weather : ${forecast}">
+                                            <td th:text="${weather.forecastDate}"></td>
+                                            <td th:text="${weather.location}"></td>
+                                            <td th:text="${weather.temperature}"></td>
+                                            <td th:text="${weather.humidity}"></td>
+                                            <td th:text="${weather.description}"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div th:if="${forecast == null or forecast.empty}" class="text-muted">
+                            No forecast data available.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

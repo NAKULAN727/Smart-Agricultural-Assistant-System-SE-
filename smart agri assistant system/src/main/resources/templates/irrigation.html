@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irrigation Schedule - Smart Agri Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-seedling"></i> Smart Agri Assistant
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/sensor/data}">Sensor Data</a>
+                <a class="nav-link" th:href="@{/weather}">Weather</a>
+                <a class="nav-link" th:href="@{/crops/recommendations}">Crop Recommendations</a>
+                <a class="nav-link active" th:href="@{/irrigation}">Irrigation</a>
+                <a class="nav-link" th:href="@{/fertilizer}">Fertilizer</a>
+                <a class="nav-link" th:href="@{/reports}">Reports</a>
+                <a class="nav-link" th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h2><i class="fas fa-tint"></i> Irrigation Management</h2>
+            </div>
+        </div>
+
+        <!-- Create New Schedule -->
+        <div class="row mt-4" sec:authorize="hasAnyRole('ADMIN', 'OPERATOR')">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Create Irrigation Schedule</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/irrigation/schedule}" method="post">
+                            <div class="mb-3">
+                                <label for="cropName" class="form-label">Crop Name</label>
+                                <select class="form-control" id="cropName" name="cropName" required>
+                                    <option value="">Select Crop</option>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Wheat">Wheat</option>
+                                    <option value="Corn">Corn</option>
+                                    <option value="Tomato">Tomato</option>
+                                    <option value="Potato">Potato</option>
+                                    <option value="Cotton">Cotton</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="fieldArea" class="form-label">Field Area (Hectares)</label>
+                                <input type="number" step="0.1" min="0.1" class="form-control" id="fieldArea" name="fieldArea" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Generate Schedule</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Latest Schedule Summary -->
+            <div class="col-md-6">
+                <div class="card" th:if="${latestSchedule != null}">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-calendar-alt"></i> Current Schedule</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 th:text="${latestSchedule.cropName}"></h6>
+                        <p><strong>Next Irrigation:</strong> <span th:text="${latestSchedule.nextIrrigationDate}"></span></p>
+                        <p><strong>Water Required:</strong> <span th:text="${latestSchedule.waterRequiredLiters}"></span> liters</p>
+                        <p><strong>Frequency:</strong> Every <span th:text="${latestSchedule.irrigationFrequencyDays}"></span> days</p>
+                        <p class="text-muted" th:text="${latestSchedule.notes}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Irrigations -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-clock"></i> Upcoming Irrigation Schedule</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${upcomingIrrigations != null and !upcomingIrrigations.empty}">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Crop</th>
+                                            <th>Next Irrigation Date</th>
+                                            <th>Water Required (L)</th>
+                                            <th>Frequency (Days)</th>
+                                            <th>Moisture Threshold (%)</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="irrigation : ${upcomingIrrigations}">
+                                            <td th:text="${irrigation.cropName}"></td>
+                                            <td th:text="${irrigation.nextIrrigationDate}"></td>
+                                            <td th:text="${irrigation.waterRequiredLiters}"></td>
+                                            <td th:text="${irrigation.irrigationFrequencyDays}"></td>
+                                            <td th:text="${irrigation.soilMoistureThreshold}"></td>
+                                            <td th:text="${irrigation.notes}"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div th:if="${upcomingIrrigations == null or upcomingIrrigations.empty}" class="text-muted">
+                            No irrigation schedules available. Create a new schedule above.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Irrigation Tips -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-lightbulb"></i> Irrigation Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Water early morning or late evening to reduce evaporation</li>
+                            <li><i class="fas fa-check text-success"></i> Check soil moisture before irrigating</li>
+                            <li><i class="fas fa-check text-success"></i> Adjust frequency based on weather conditions</li>
+                            <li><i class="fas fa-check text-success"></i> Ensure proper drainage to prevent waterlogging</li>
+                            <li><i class="fas fa-check text-success"></i> Monitor plant stress indicators</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
